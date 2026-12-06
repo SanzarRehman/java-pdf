@@ -139,6 +139,13 @@ class PdfGenerationRequestTest {
 
         request.setFile_name("aliased-name");
         assertEquals("aliased-name", request.getFileName());
+
+        // multipart field "data_set" binds through this alias setter
+        request.setData_set("[{\"bar\":2}]");
+        assertEquals("[{\"bar\":2}]", request.getDataSet());
+
+        request.setDisposition("inline");
+        assertEquals("inline", request.getDisposition());
     }
 
     @Test
@@ -168,7 +175,8 @@ class PdfGenerationRequestTest {
             Boolean.TRUE,
             1.0,
             "id-card",
-            "custom-name"
+            "custom-name",
+            "inline"
         );
 
         assertEquals(mockHtmlFile, request.getHtml());
@@ -196,6 +204,7 @@ class PdfGenerationRequestTest {
         assertEquals(1.0, request.getScale());
         assertEquals("id-card", request.getTemplate());
         assertEquals("custom-name", request.getFileName());
+        assertEquals("inline", request.getDisposition());
     }
 
     @Test

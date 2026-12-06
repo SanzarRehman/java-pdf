@@ -2,6 +2,7 @@ package com.bracits.easyJavaPdf.controller;
 
 import com.bracits.easyJavaPdf.dto.PdfGenerationRequest;
 import com.bracits.easyJavaPdf.dto.PdfResponse;
+import com.bracits.easyJavaPdf.exception.ValidationException;
 import com.bracits.easyJavaPdf.service.PdfService;
 import com.bracits.easyJavaPdf.util.PdfGenerationRequestValidator;
 import jakarta.validation.Valid;
@@ -59,7 +60,16 @@ public class HtmlToPdfController {
                     .build();
         }
 
-        PdfResponse response = pdfFuture.get();
+        PdfResponse response;
+        try {
+            response = pdfFuture.get();
+        } catch (ExecutionException e) {
+            // Surface input errors found during generation as 400 via GlobalExceptionHandler.
+            if (e.getCause() instanceof ValidationException validationException) {
+                throw validationException;
+            }
+            throw e;
+        }
 
         logger.info("PDF generation completed successfully, size: {} bytes",
                 response.getContentLength());

@@ -70,7 +70,8 @@ public class PdfGenerationRequest {
     private String data;
 
     /**
-     * Optional JSON payload providing model variables for multiple report instances
+     * Optional JSON array providing model variables for multiple report instances. Each element
+     * is rendered as its own PDF (own page counter) and the results are merged in order.
      */
     @JsonAlias("data_set")
     private String dataSet;
@@ -154,10 +155,24 @@ public class PdfGenerationRequest {
     private String fileName;
 
     /**
+     * Optional Content-Disposition type: "inline" or "attachment" (Python's `disposition`).
+     * When absent the response stays "attachment", as before this field existed.
+     */
+    private String disposition;
+
+    /**
      * Binding alias: Spring matches multipart/form field names to JavaBean property names,
      * so a field literally named "file_name" needs a "file_name" write property to bind.
      */
     public void setFile_name(String fileName) {
         this.fileName = fileName;
+    }
+
+    /**
+     * Binding alias for the multipart/form field "data_set" (Python's name for it). The
+     * {@code @JsonAlias} on {@link #dataSet} only applies to JSON bodies, not form binding.
+     */
+    public void setData_set(String dataSet) {
+        this.dataSet = dataSet;
     }
 }

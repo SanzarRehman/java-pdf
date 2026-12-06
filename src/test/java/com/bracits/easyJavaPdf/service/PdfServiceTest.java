@@ -3,6 +3,7 @@ package com.bracits.easyJavaPdf.service;
 import com.bracits.easyJavaPdf.dto.PdfGenerationRequest;
 import com.bracits.easyJavaPdf.dto.PdfResponse;
 import com.bracits.easyJavaPdf.exception.PdfGenerationException;
+import com.bracits.easyJavaPdf.exception.ValidationException;
 import com.bracits.easyJavaPdf.model.PageOrientation;
 import com.bracits.easyJavaPdf.service.strategy.PdfGenerationStrategy;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,8 +101,10 @@ class PdfServiceTest {
 
         CompletableFuture<PdfResponse> future = pdfService.generatePdf(request);
 
+        // Input errors are no longer wrapped in PdfGenerationException, so the controller can
+        // answer 400 instead of 500.
         CompletionException exception = assertThrows(CompletionException.class, future::join);
-        assertTrue(exception.getCause() instanceof PdfGenerationException);
-        assertEquals("Failed to generate PDF", exception.getCause().getMessage());
+        assertTrue(exception.getCause() instanceof ValidationException);
+        assertEquals("No suitable PDF generation strategy found for the request", exception.getCause().getMessage());
     }
 }

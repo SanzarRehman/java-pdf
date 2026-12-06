@@ -125,7 +125,7 @@ public class ContentBasedGenerationStrategy implements PdfGenerationStrategy {
                     .content(pdfBytes)
                     .contentLength((long) pdfBytes.length)
                     .fileName("generated.pdf")
-                    .disposition("attachment")
+                    .disposition(helper.resolveDisposition(request.getDisposition()))
                     .build();
 
         } finally {

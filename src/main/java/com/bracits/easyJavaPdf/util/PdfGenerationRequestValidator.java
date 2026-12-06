@@ -49,10 +49,21 @@ public final class PdfGenerationRequestValidator {
         validateThymeleafConfiguration(request);
         validateTemplateName(request.getTemplate());
         validateFileName(request.getFileName());
+        validateDisposition(request.getDisposition());
 
 
         validateHeaderFooterConsistency(request);
         validateAssetFilesWithHtmlContent(request);
+    }
+
+    private static void validateDisposition(String disposition) {
+        if (!StringUtils.hasText(disposition)) {
+            return;
+        }
+        String value = disposition.trim();
+        if (!"inline".equalsIgnoreCase(value) && !"attachment".equalsIgnoreCase(value)) {
+            throw new ValidationException("disposition must be 'inline' or 'attachment'");
+        }
     }
 
     /**

@@ -9,10 +9,10 @@ import com.bracits.easyJavaPdf.handler.QRCodeTagWorkerFactory;
 import com.bracits.easyJavaPdf.model.PageOrientation;
 import com.bracits.easyJavaPdf.service.renderer.ChromiumPdfRenderer;
 import com.bracits.easyJavaPdf.service.renderer.RendererTuning;
+import com.bracits.easyJavaPdf.util.PdfWriterFactory;
 import com.itextpdf.html2pdf.ConverterProperties;
 import com.itextpdf.html2pdf.HtmlConverter;
 import com.itextpdf.html2pdf.attach.impl.OutlineHandler;
-import com.itextpdf.kernel.pdf.EncryptionConstants;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfPage;
 import com.itextpdf.kernel.geom.PageSize;
@@ -23,7 +23,6 @@ import com.itextpdf.kernel.pdf.canvas.parser.data.IEventData;
 import com.itextpdf.kernel.pdf.canvas.parser.data.TextRenderInfo;
 import com.itextpdf.kernel.pdf.canvas.parser.listener.IEventListener;
 import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.kernel.pdf.WriterProperties;
 import com.itextpdf.kernel.pdf.event.PdfDocumentEvent;
 import com.itextpdf.kernel.pdf.navigation.PdfDestination;
 import com.itextpdf.kernel.pdf.navigation.PdfExplicitDestination;
@@ -768,19 +767,9 @@ public class ITextPdfGenerator implements PdfGenerator {
      * Creates a PDF writer with optional password encryption.
      */
     private PdfWriter createPdfWriter(ByteArrayOutputStream outputStream, String password) {
-        try {
-            if (password != null && !password.trim().isEmpty()) {
-                logger.debug("Creating encrypted PDF writer");
-                return new PdfWriter(outputStream, new WriterProperties().setStandardEncryption(
-                    password.getBytes(), null,
-                    EncryptionConstants.ALLOW_PRINTING, EncryptionConstants.ENCRYPTION_AES_256));
-            } else {
-                logger.debug("Creating standard PDF writer");
-                return new PdfWriter(outputStream);
-            }
-        } catch (Exception e) {
-            throw new PdfGenerationException("Failed to create PDF writer", e);
-        }
+        logger.debug(PdfWriterFactory.hasPassword(password)
+                ? "Creating encrypted PDF writer" : "Creating standard PDF writer");
+        return PdfWriterFactory.create(outputStream, password);
     }
 
     /**

@@ -32,7 +32,6 @@ import java.util.Set;
 public class TemplateRenderingService {
 
     private static final Logger logger = LoggerFactory.getLogger(TemplateRenderingService.class);
-    private static final String PAGE_BREAK_FRAGMENT = "<div style=\"page-break-after: always;\"></div>";
 
     private final SpringTemplateEngine templateEngine;
     private final ObjectMapper objectMapper;
@@ -161,24 +160,9 @@ public class TemplateRenderingService {
     }
 
 
-    public String renderTemplate(String templateContent, List<Map<String, Object>> models) {
-        if (models == null || models.isEmpty()) {
-            return renderTemplate(templateContent, Collections.emptyMap(), false);
-        }
-
-        if (models.size() == 1) {
-            return renderTemplate(templateContent, models.get(0), false);
-        }
-
-        StringBuilder combined = new StringBuilder();
-        for (int i = 0; i < models.size(); i++) {
-            if (i > 0) {
-                combined.append(PAGE_BREAK_FRAGMENT);
-            }
-            combined.append(renderTemplate(templateContent, models.get(i), false));
-        }
-        return combined.toString();
-    }
+    // Multi-record (data_set) reports are no longer concatenated into one HTML document here:
+    // that produced several <html>/<head> blocks in one file and a single page counter across all
+    // records. ReportBasedGenerationStrategy now renders each record to its own PDF and merges them.
 
     public String renderNamedTemplate(String templateName, Map<String, Object> model) {
         try {
@@ -187,25 +171,6 @@ public class TemplateRenderingService {
             throw new PdfGenerationException(
                     "Failed to render Thymeleaf template '" + templateName + "'", e);
         }
-    }
-
-    public String renderNamedTemplate(String templateName, List<Map<String, Object>> models) {
-        if (models == null || models.isEmpty()) {
-            return renderNamedTemplate(templateName, Collections.emptyMap());
-        }
-
-        if (models.size() == 1) {
-            return renderNamedTemplate(templateName, models.get(0));
-        }
-
-        StringBuilder combined = new StringBuilder();
-        for (int i = 0; i < models.size(); i++) {
-            if (i > 0) {
-                combined.append(PAGE_BREAK_FRAGMENT);
-            }
-            combined.append(renderNamedTemplate(templateName, models.get(i)));
-        }
-        return combined.toString();
     }
 
     private boolean hasDataModel(PdfGenerationRequest request) {
@@ -242,7 +207,12 @@ public class TemplateRenderingService {
                     new TypeReference<List<Map<String, Object>>>() {
                     });
             if (result == null || result.isEmpty()) {
-                return Collections.singletonList(Collections.emptyMap());
+                throw new ValidationException("data_set must be a JSON array with at least one record");
+            }
+            for (int i = 0; i < result.size(); i++) {
+                if (result.get(i) == null) {
+                    throw new ValidationException("data_set record " + (i + 1) + " is null; each record must be a JSON object");
+                }
             }
             return result;
         } catch (IOException e) {

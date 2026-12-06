@@ -261,6 +261,18 @@ public class PdfGenerationHelper {
     }
 
     /**
+     * Resolves the Content-Disposition type from the optional `disposition` request field.
+     * Values other than "inline"/"attachment" are rejected by the request validator; when the
+     * field is absent the response stays "attachment" (this service's behaviour before the field).
+     */
+    public String resolveDisposition(String requested) {
+        if (StringUtils.hasText(requested) && "inline".equalsIgnoreCase(requested.trim())) {
+            return "inline";
+        }
+        return "attachment";
+    }
+
+    /**
      * Extracts file extension from filename.
      */
     public String getFileExtension(String filename) {

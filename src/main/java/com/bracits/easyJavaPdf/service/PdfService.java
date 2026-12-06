@@ -67,7 +67,11 @@ public class PdfService {
         
         // Delegate to the strategy
         return strategy.generate(request, orientation);
-        
+
+      } catch (ValidationException e) {
+        // Bad input discovered while generating (e.g. malformed data_set JSON): keep it a
+        // ValidationException so the controller can answer 400 instead of a generic 500.
+        throw e;
       } catch (Exception e) {
         logger.error("Failed to generate PDF from request", e);
         throw new PdfGenerationException("Failed to generate PDF", e);

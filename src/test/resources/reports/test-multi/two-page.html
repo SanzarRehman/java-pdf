@@ -1,0 +1,29 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <style th:inline="css">
+    @page {
+      size: A4;
+      margin: 2cm;
+      @bottom-center {
+        content: "[[${name}]] - Page " counter(page) " / " counter(pages);
+        font-size: 10pt;
+      }
+    }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <h1>Grade Sheet</h1>
+  <p>Name: <span th:text="${name}">name</span></p>
+  <table>
+    <tr><th>Course</th><th>Grade</th></tr>
+    <tr th:each="c : ${courses}"><td th:text="${c.code}">code</td><td th:text="${c.grade}">grade</td></tr>
+  </table>
+  <div class="page-break">
+    <h2>Summary</h2>
+    <p>CGPA: <span th:text="${cgpa}">0.00</span></p>
+  </div>
+</body>
+</html>

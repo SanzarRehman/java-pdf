@@ -47,4 +47,27 @@ class TemplateRenderingServiceTest {
         assertNotNull(model);
         assertEquals("hello", model.get("greeting"));
     }
+
+    @Test
+    void resolveModelCollectionRejectsEmptyDataSet() {
+        PdfGenerationRequest request = new PdfGenerationRequest();
+        request.setReport("sample-report");
+        request.setDataSet("[]");
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.bracits.easyJavaPdf.exception.ValidationException.class,
+                () -> templateRenderingService.resolveModelCollection(request));
+    }
+
+    @Test
+    void resolveModelCollectionRejectsMalformedDataSet() {
+        PdfGenerationRequest request = new PdfGenerationRequest();
+        request.setReport("sample-report");
+        request.setDataSet("[{\"name\":\"Alice\"}, ... ]");
+
+        com.bracits.easyJavaPdf.exception.ValidationException e = org.junit.jupiter.api.Assertions.assertThrows(
+                com.bracits.easyJavaPdf.exception.ValidationException.class,
+                () -> templateRenderingService.resolveModelCollection(request));
+        assertEquals("Invalid data_set JSON", e.getMessage());
+    }
 }
